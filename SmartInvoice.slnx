@@ -1,0 +1,14 @@
+<Solution>
+  <Folder Name="/docs/">
+    <File Path="docs/requirements.md" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="SmartInvoice.Agents/SmartInvoice.Agents.csproj" />
+    <Project Path="SmartInvoice.Api/SmartInvoice.Api.csproj" />
+    <Project Path="SmartInvoice.Core/SmartInvoice.Core.csproj" />
+    <Project Path="SmartInvoice.Infrastructure/SmartInvoice.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="SmartInvoice.Evals/SmartInvoice.Evals.csproj" />
+  </Folder>
+</Solution>
