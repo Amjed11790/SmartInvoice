@@ -8,7 +8,7 @@ public record ExtractionResult(ExtractedInvoice? Invoice, IReadOnlyList<string> 
     public bool NeedsReview => Invoice is null || Errors.Count > 0;
 }
 
-public class InvoiceExtractor(IChatClient ai)
+public class InvoiceExtractor(IChatClient ai, TaxOptions tax)
 {
     private const string SystemPrompt = """
         أنت مساعد لاستخراج بيانات الفواتير الضريبية.
@@ -44,6 +44,6 @@ public class InvoiceExtractor(IChatClient ai)
         if (!response.TryGetResult(out var invoice))
             return new ExtractionResult(null, ["تعذر استخراج بيانات الفاتورة"]);
 
-        return new ExtractionResult(invoice, InvoiceValidator.Validate(invoice));
+        return new ExtractionResult(invoice, InvoiceValidator.Validate(invoice, tax));
     }
 }

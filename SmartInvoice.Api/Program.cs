@@ -5,6 +5,13 @@ using SmartInvoice.Infrastructure;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddInfrastructure(builder.Configuration);
+builder.Services.AddOptions<TaxOptions>()
+    .BindConfiguration(TaxOptions.SectionName)
+    .ValidateDataAnnotations()
+    .ValidateOnStart();
+
+builder.Services.AddSingleton(sp => sp.GetRequiredService<Microsoft.Extensions.Options.IOptions<TaxOptions>>().Value);
+
 builder.Services.AddScoped<InvoiceExtractor>();
 
 var app = builder.Build();
