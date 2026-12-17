@@ -15,6 +15,11 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             e.Property(i => i.FileHash).HasMaxLength(64);
             e.HasIndex(i => i.FileHash).IsUnique();          // منع التكرار على مستوى الداتابيز
             e.Property(i => i.Status).HasConversion<string>(); // تتحفظ "Approved" مش 2
+                                                               // SQLite ما بيحفظش نوع التوقيت: نرجّعه UTC صراحة
+            e.Property(i => i.CreatedAt).HasConversion(
+                v => v, v => DateTime.SpecifyKind(v, DateTimeKind.Utc));
+            e.Property(i => i.ReviewedAt).HasConversion(
+                v => v, v => v.HasValue ? DateTime.SpecifyKind(v.Value, DateTimeKind.Utc) : v);
         });
 
         b.Entity<TaxRate>(e =>

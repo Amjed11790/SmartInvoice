@@ -34,11 +34,7 @@ public class InvoiceExtractor(IChatClient ai, TaxOptions tax, ITaxRateProvider r
     // الجزء المشترك
     private async Task<ExtractionResult> RunAsync(ChatMessage userMessage, CancellationToken ct)
     {
-        List<ChatMessage> messages =
-        [
-            new(ChatRole.System, SystemPrompt),
-            userMessage
-        ];
+        List<ChatMessage> messages = [new(ChatRole.System, SystemPrompt),userMessage];
 
         var response = await ai.GetResponseAsync<ExtractedInvoice>(messages, cancellationToken: ct);
 
