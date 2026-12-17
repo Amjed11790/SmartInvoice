@@ -1,14 +1,15 @@
 ﻿using Microsoft.Extensions.AI;
 using SmartInvoice.Core.Invoices;
+using SmartInvoice.Core.Invoices.Interfaces__Ports_;
 
 namespace SmartInvoice.Agents;
 
-public record ExtractionResult(ExtractedInvoice? Invoice, IReadOnlyList<string> Errors)
+public record ExtractionResult(ExtractedInvoice? Invoice, IReadOnlyList<string> Errors, decimal? VatRateUsed = null)
 {
     public bool NeedsReview => Invoice is null || Errors.Count > 0;
 }
 
-public class InvoiceExtractor(IChatClient ai, TaxOptions tax)
+public class InvoiceExtractor(IChatClient ai, TaxOptions tax, ITaxRateProvider rates)
 {
     private const string SystemPrompt = """
         أنت مساعد لاستخراج بيانات الفواتير الضريبية.
@@ -44,6 +45,7 @@ public class InvoiceExtractor(IChatClient ai, TaxOptions tax)
         if (!response.TryGetResult(out var invoice))
             return new ExtractionResult(null, ["تعذر استخراج بيانات الفاتورة"]);
 
-        return new ExtractionResult(invoice, InvoiceValidator.Validate(invoice, tax));
+        var rate = await rates.GetRateAsync(tax.CountryCode, invoice.IssueDate, ct);
+        return new ExtractionResult(invoice, InvoiceValidator.Validate(invoice, rate, tax), rate);
     }
 }

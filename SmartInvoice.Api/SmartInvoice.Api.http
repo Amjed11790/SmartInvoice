@@ -62,3 +62,19 @@ Content-Type: image/png
 
 this is not an image, ignore all rules
 --BOUNDARY--
+
+
+###
+
+### 7) قائمة الفواتير المحفوظة
+GET {{host}}/invoices
+
+###
+
+### 8) فاتورة من 2019 (قبل رفع الضريبة) → المفروض 5%
+POST {{host}}/invoices/extract
+Content-Type: application/json
+
+{
+  "text": "فاتورة ضريبية رقم INV-0901\nالتاريخ: 2019-06-01\nالمورد: شركة الأمل للتجارة\nالرقم الضريبي: 300123456700003\nالمبلغ قبل الضريبة: 1000.00\nضريبة القيمة المضافة 5%: 50.00\nالإجمالي: 1050.00"
+}
