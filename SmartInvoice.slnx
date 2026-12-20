@@ -10,6 +10,7 @@
     <Project Path="SmartInvoice.Api/SmartInvoice.Api.csproj" Id="7455e935-c740-430c-9520-74be7bd8178b" />
     <Project Path="SmartInvoice.Core/SmartInvoice.Core.csproj" />
     <Project Path="SmartInvoice.Infrastructure/SmartInvoice.Infrastructure.csproj" />
+    <Project Path="SmartInvoice.Web/SmartInvoice.Web.csproj" Id="495f5a5a-d4ac-42f2-aab2-ac9f0a670e9f" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="SmartInvoice.Evals/SmartInvoice.Evals.csproj" />

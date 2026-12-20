@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\SmartInvoice.Agents\SmartInvoice.Agents.csproj" />
+    <ProjectReference Include="..\SmartInvoice.Infrastructure\SmartInvoice.Infrastructure.csproj" />
+  </ItemGroup>
+
+</Project>
