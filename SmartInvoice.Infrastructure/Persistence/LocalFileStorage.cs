@@ -11,4 +11,7 @@ internal sealed class LocalFileStorage(string root) : IFileStorage
         await File.WriteAllBytesAsync(Path.Combine(root, name), data, ct);
         return name;
     }
+    public Stream OpenRead(string storedPath) =>
+    // GetFileName: حتى لو المسار في الداتابيز اتلعب فيه، ما نطلعش برّه root
+    File.OpenRead(Path.Combine(root, Path.GetFileName(storedPath)));
 }

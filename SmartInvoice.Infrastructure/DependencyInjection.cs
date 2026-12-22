@@ -4,7 +4,6 @@ using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using SmartInvoice.Core.Invoices;
-using SmartInvoice.Core.Invoices.Interfaces__Ports_;
 using SmartInvoice.Infrastructure.Persistence;
 
 namespace SmartInvoice.Infrastructure;

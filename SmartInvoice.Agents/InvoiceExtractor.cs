@@ -1,6 +1,5 @@
 ﻿using Microsoft.Extensions.AI;
 using SmartInvoice.Core.Invoices;
-using SmartInvoice.Core.Invoices.Interfaces__Ports_;
 
 namespace SmartInvoice.Agents;
 

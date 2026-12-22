@@ -1,4 +1,5 @@
-﻿namespace SmartInvoice.Core.Invoices.Interfaces__Ports_;
+﻿namespace SmartInvoice.Core.Invoices;
+
 public interface ITaxRateProvider
 {
     // آخر نسبة سارية في تاريخ الفاتورة

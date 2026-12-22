@@ -6,9 +6,4 @@
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
 
-  <ItemGroup>
-    <ProjectReference Include="..\SmartInvoice.Agents\SmartInvoice.Agents.csproj" />
-    <ProjectReference Include="..\SmartInvoice.Infrastructure\SmartInvoice.Infrastructure.csproj" />
-  </ItemGroup>
-
 </Project>

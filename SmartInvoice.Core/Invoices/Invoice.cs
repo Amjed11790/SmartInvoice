@@ -61,12 +61,15 @@ public class Invoice
     {
         EnsureOpen();
         if (string.IsNullOrWhiteSpace(reason))
-            throw new ArgumentException("لازم سبب للرفض", nameof(reason));
+            throw new ArgumentException("لازم سبب للرفض");
         Status = InvoiceStatus.Rejected;
         ReviewedBy = reviewer;
         ReviewedAt = DateTime.UtcNow;
         RejectionReason = reason;
     }
+    // "INV-1001" و "inv 1001" و "INV1001" ← "INV1001"
+    public static string? NormalizeNumber(string? number) =>
+        number is null ? null : new string(number.Where(char.IsLetterOrDigit).ToArray()).ToUpperInvariant();
 
     private void EnsureOpen()
     {

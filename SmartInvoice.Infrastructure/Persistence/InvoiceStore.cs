@@ -1,6 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using SmartInvoice.Core.Invoices;
-using SmartInvoice.Core.Invoices.Interfaces__Ports_;
 
 namespace SmartInvoice.Infrastructure.Persistence;
 
@@ -19,6 +18,20 @@ internal sealed class InvoiceStore(AppDbContext db) : IInvoiceStore
         await db.Invoices.AddAsync(invoice, ct);
 
     public Task SaveChangesAsync(CancellationToken ct) => db.SaveChangesAsync(ct);
+
+    public async Task<IReadOnlyList<Invoice>> FindPossibleDuplicatesAsync(
+    string? supplierVatNumber, string? invoiceNumber, Guid? excludeId, CancellationToken ct)
+    {
+        if (supplierVatNumber is null || invoiceNumber is null) return [];
+
+        var key = Invoice.NormalizeNumber(invoiceNumber);
+
+        var sameSupplier = await db.Invoices
+            .Where(i => i.SupplierVatNumber == supplierVatNumber && i.Id != excludeId)
+            .ToListAsync(ct);
+
+        return sameSupplier.Where(i => Invoice.NormalizeNumber(i.InvoiceNumber) == key).ToList();
+    }
 }
 
 internal sealed class TaxRateProvider(AppDbContext db) : ITaxRateProvider

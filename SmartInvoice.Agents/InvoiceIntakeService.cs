@@ -19,6 +19,24 @@ public class InvoiceIntakeService(InvoiceExtractor extractor, IInvoiceStore stor
         // 3. الاستخراج + التحقق
         var result = await extractor.ExtractFromFileAsync(data, contentType, ct);
 
+        // 3-ب. تكرار محتمل: نفس المورّد + نفس رقم الفاتورة، بس ملف مختلف
+        var errors = result.Errors.ToList();
+        if (result.Invoice is { } extracted)
+        {
+            var dups = await store.FindPossibleDuplicatesAsync(
+                extracted.SupplierVatNumber, extracted.InvoiceNumber, excludeId: null, ct);
+
+            if (dups.Count > 0)
+            {
+                var approved = dups.Count(d => d.Status == InvoiceStatus.Approved);
+
+                errors.Add(approved > 0
+                    ? $"⚠️ تكرار محتمل: الفاتورة {extracted.InvoiceNumber} من نفس المورّد " +
+                      $"اتعمدت قبل كده ({approved} نسخة معتمدة). غالباً مدفوعة، راجع قبل الاعتماد"
+                    : $"تكرار محتمل: الفاتورة {extracted.InvoiceNumber} من نفس المورّد " +
+                      $"مرفوعة قبل كده ({dups.Count} مرة، ولسه ما اتعمدتش)");
+            }
+        }
         // 4. حفظ الملف (الامتداد من النوع اللي اتحقق منه، مش من اسم المستخدم)
         var extension = contentType switch
         {
@@ -31,7 +49,7 @@ public class InvoiceIntakeService(InvoiceExtractor extractor, IInvoiceStore stor
 
         // 5. حفظ الفاتورة
         var invoice = Invoice.Create(Path.GetFileName(fileName), storedPath, contentType, hash,
-            result.Invoice, result.Errors, result.VatRateUsed);
+    result.Invoice, errors, result.VatRateUsed);
 
         await store.AddAsync(invoice, ct);
         await store.SaveChangesAsync(ct);
