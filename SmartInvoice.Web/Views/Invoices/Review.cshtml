@@ -1,0 +1,104 @@
+﻿@model InvoiceDetailsDto
+@{
+    ViewData["Title"] = "مراجعة فاتورة";
+    var i = Model.Invoice;
+    var documentUrl = Url.Action("Document", new { id = i.Id });
+    var isOpen = i.Status is InvoiceStatus.NeedsReview or InvoiceStatus.ReadyForApproval;
+    var isRisky = i.Errors.Count > 0 || Model.PossibleDuplicates.Count > 0;
+    var confirmApprove = isRisky ? "return confirm('الفاتورة عليها تنبيهات. متأكد من الاعتماد؟')" : null;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">فاتورة @(i.InvoiceNumber ?? "بدون رقم") <partial name="_StatusBadge" model="i.Status" /></h1>
+    <a asp-action="Index" class="btn btn-outline-secondary">رجوع للقائمة</a>
+</div>
+
+@if (TempData["Message"] is string message)
+{
+<div class="alert alert-success">@message</div>
+}
+@if (TempData["Error"] is string error)
+{
+<div class="alert alert-danger">@error</div>
+}
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        @if (i.ContentType == "application/pdf")
+        {
+        <iframe src="@documentUrl" title="الفاتورة" class="w-100 border" style="height: 75vh"></iframe>
+        }
+        else
+        {
+        <img src="@documentUrl" alt="صورة الفاتورة" class="img-fluid border" />
+        }
+    </div>
+
+    <div class="col-lg-6">
+        @if (i.Errors.Count > 0)
+        {
+        <div class="alert alert-danger">
+            <strong>تنبيهات وقت الرفع</strong>
+            <ul class="mb-0">
+                @foreach (var e in i.Errors)
+                {
+                <li>@e</li>
+                }
+            </ul>
+        </div>
+        }
+
+        @if (Model.PossibleDuplicates.Count > 0)
+        {
+        <div class="alert alert-warning">
+            <strong>نسخ تانية بنفس المورّد ورقم الفاتورة</strong>
+            <ul class="mb-0">
+                @foreach (var d in Model.PossibleDuplicates)
+                {
+                <li>
+                    <a asp-action="Review" asp-route-id="@d.Id" target="_blank">@d.InvoiceNumber</a>
+                    <partial name="_StatusBadge" model="d.Status" />
+                    <span dir="ltr">@d.CreatedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</span>
+                </li>
+                }
+            </ul>
+        </div>
+        }
+
+        <table class="table">
+            <tbody>
+                <tr><th>المورّد</th><td>@(i.SupplierName ?? "—")</td></tr>
+                <tr><th>الرقم الضريبي</th><td>@(i.SupplierVatNumber ?? "—")</td></tr>
+                <tr><th>تاريخ الفاتورة</th><td>@(i.IssueDate?.ToString("yyyy-MM-dd") ?? "—")</td></tr>
+                <tr><th>المبلغ قبل الضريبة</th><td>@(i.Subtotal?.ToString("N2") ?? "—")</td></tr>
+                <tr><th>الضريبة</th><td>@(i.VatAmount?.ToString("N2") ?? "—")</td></tr>
+                <tr><th>النسبة المستخدمة</th><td>@(i.VatRateUsed?.ToString("P0") ?? "—")</td></tr>
+                <tr><th>الإجمالي</th><td><strong>@(i.Total?.ToString("N2") ?? "—")</strong></td></tr>
+            </tbody>
+        </table>
+
+        @if (isOpen)
+        {
+        <form asp-action="Approve" asp-route-id="@i.Id" method="post" class="mb-3" onsubmit="@confirmApprove">
+            <button type="submit" class="btn btn-success w-100">اعتماد</button>
+        </form>
+
+        <form asp-action="Reject" asp-route-id="@i.Id" method="post">
+            <label for="reason" class="form-label">سبب الرفض</label>
+            <textarea id="reason" name="reason" class="form-control mb-2" rows="2" required></textarea>
+            <button type="submit" class="btn btn-outline-danger w-100">رفض</button>
+        </form>
+        }
+        else
+        {
+        <p class="text-muted">
+            راجعها <strong>@i.ReviewedBy</strong>
+            في <span dir="ltr">@i.ReviewedAt?.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</span>
+        </p>
+        @if (i.RejectionReason is not null)
+        {
+        <p>سبب الرفض: @i.RejectionReason</p>
+        }
+        }
+    </div>
+</div>

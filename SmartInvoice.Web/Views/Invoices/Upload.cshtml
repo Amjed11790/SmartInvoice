@@ -1,0 +1,19 @@
+﻿@{
+    ViewData["Title"] = "رفع فاتورة";
+}
+
+<h1 class="h3 mb-3">رفع فاتورة</h1>
+
+<form asp-action="Upload" method="post" enctype="multipart/form-data" class="col-md-6"
+      onsubmit="var b=document.getElementById('send'); b.disabled=true; b.textContent='جاري القراءة...';">
+
+    <div asp-validation-summary="All" class="text-danger"></div>
+
+    <label for="file" class="form-label">صورة أو PDF (حتى 5 ميجا)</label>
+    <input id="file" name="file" type="file" class="form-control mb-2"
+           accept="image/png,image/jpeg,application/pdf" required />
+    <p class="text-muted small">صوّر الفاتورة كاملة، على سطح مستوي وفي إضاءة كويسة.</p>
+
+    <button id="send" type="submit" class="btn btn-primary">رفع</button>
+    <a asp-action="Index" class="btn btn-link">رجوع</a>
+</form>

@@ -1,0 +1,12 @@
+﻿@model InvoiceStatus
+@{
+    var (css, text) = Model switch
+    {
+        InvoiceStatus.NeedsReview      => ("text-bg-warning", "تحتاج مراجعة"),
+        InvoiceStatus.ReadyForApproval => ("text-bg-info",    "جاهزة للاعتماد"),
+        InvoiceStatus.Approved         => ("text-bg-success", "معتمدة"),
+        InvoiceStatus.Rejected         => ("text-bg-danger",  "مرفوضة"),
+        _                              => ("text-bg-secondary", Model.ToString())
+    };
+}
+<span class="badge @css">@text</span>

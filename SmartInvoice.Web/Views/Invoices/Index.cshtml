@@ -1,0 +1,54 @@
+﻿@model List<InvoiceDto>
+    @{
+    ViewData["Title"] = "الفواتير";
+    }
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h3 mb-0">الفواتير</h1>
+        <a asp-action="Upload" class="btn btn-primary">رفع فاتورة</a>
+    </div>
+
+    @if (TempData["Message"] is string message)
+    {
+    <div class="alert alert-success">@message</div>
+    }
+
+    @if (Model.Count == 0)
+    {
+    <p class="text-muted">لا توجد فواتير بعد.</p>
+    }
+    else
+    {
+    <table class="table table-hover align-middle">
+        <thead>
+            <tr>
+                <th>الحالة</th>
+                <th>رقم الفاتورة</th>
+                <th>المورّد</th>
+                <th>التاريخ</th>
+                <th class="text-end">الإجمالي</th>
+                <th>تنبيهات</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var i in Model)
+            {
+            <tr>
+                <td><partial name="_StatusBadge" model="i.Status" /></td>
+                <td>@(i.InvoiceNumber ?? "—")</td>
+                <td>@(i.SupplierName ?? "—")</td>
+                <td>@i.IssueDate?.ToString("yyyy-MM-dd")</td>
+                <td class="text-end">@i.Total?.ToString("N2")</td>
+                <td>
+                    @if (i.Errors.Count > 0)
+                    {
+                    <span class="badge text-bg-danger" title="@string.Join(" | ", i.Errors)">@i.Errors.Count</span>
+                    }
+                </td>
+                <td><a asp-action="Review" asp-route-id="@i.Id" class="btn btn-sm btn-outline-secondary">مراجعة</a></td>
+            </tr>
+            }
+        </tbody>
+    </table>
+    }
